@@ -66,16 +66,29 @@ export default function GameView({ game, onChange }) {
     Completed: 'All emails were accepted by the mail server. Merry Christmas! 🎄',
   }[game.status];
 
+  const step = { Draft: 0, Ready: 1, Started: 2, Completed: 3 }[game.status];
+
   return (
     <>
-      <div className="head"><h2>{game.name}</h2><span id="badge" className="badge">{game.status}</span></div>
-      <p>{hint}</p>
+      <div className="head"><h2>{game.name}</h2><span id="badge" className={`badge ${game.status}`}>{game.status}</span></div>
+      <p className="hint">{hint}</p>
+      <ol className="progress">
+        {['Add people', 'Draw names', 'Emails sent'].map((label, i) => (
+          <li key={label} className={i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>{label}</li>
+        ))}
+      </ol>
       {locked && emails && (
-        <div id="stats">Sent {emails.sent}, sending {emails.sending}, waiting {emails.pending}, failed {emails.failed}</div>
+        <dl id="stats">
+          {[['Sent', emails.sent], ['Sending', emails.sending], ['Waiting', emails.pending], ['Failed', emails.failed]].map(([label, n]) => (
+            <div key={label} className={label === 'Failed' && n > 0 ? 'failed' : ''}><dt>{label}</dt><dd>{n}</dd></div>
+          ))}
+        </dl>
       )}
+      {people.length > 0 && <h3>People ({people.length})</h3>}
       <ul id="people">
         {people.map((p) => (
           <li key={p.id}>
+            <span className="avatar" aria-hidden="true">{p.name.trim().charAt(0).toUpperCase()}</span>
             <div className="info">
               <b>{p.name}</b>
               <small>{p.email}, {p.gender}</small>

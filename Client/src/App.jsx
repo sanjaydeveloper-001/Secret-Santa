@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { setUnauthorizedHandler } from './api.js';
-import { Lights, Snow } from './Festive.jsx';
+import { Snow } from './Festive.jsx';
+import santa from '../assets/Logo.png';
 import AuthPage from './AuthPage.jsx';
 import Workshop from './Workshop.jsx';
 
@@ -29,12 +30,11 @@ export default function App() {
   return (
     <>
       <Snow on={snow} />
-      <Lights />
       <header>
-        <h1>Secret Santa</h1>
+        <h1 className="brand"><img src={santa} alt="" />Secret Santa</h1>
         <nav>
-          <span>{user}</span>
-          <button id="snowBtn" className="ghost" onClick={() => setSnow(!snow)}>Snow: {snow ? 'on' : 'off'}</button>
+          {user && <span className="who">{user}</span>}
+          <button id="snowBtn" className="ghost" aria-pressed={snow} onClick={() => setSnow(!snow)}>Snow: {snow ? 'on' : 'off'}</button>
           {user && <button id="logout" className="ghost" onClick={signOut}>Sign out</button>}
         </nav>
       </header>
@@ -46,6 +46,9 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <footer>
+        <p>Made with <span role="img" aria-label="love">❤️</span> by <strong>Joseph Sanjay</strong></p>
+      </footer>
     </>
   );
 }

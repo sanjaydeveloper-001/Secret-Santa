@@ -41,7 +41,7 @@ export default function PeopleEditor({ base, editing, onDone, onSaved }) {
   });
 
   return (
-    <div id="editor">
+    <div id="editor" className="panel">
       <h3>{editing ? `Edit ${editing.name}` : 'Add a person'}</h3>
       {/* The key refills the form when a different person is chosen. */}
       <form id="personForm" className="grid" key={editing?.id ?? 'new'} onSubmit={save}>
