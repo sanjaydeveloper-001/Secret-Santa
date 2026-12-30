@@ -10,8 +10,14 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const app = express();
 
 app.use(helmet());
-// Browsers from other origins are blocked unless listed in CORS_ORIGIN.
-app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : false }));
+app.use(cors({
+  origin: [
+    'https://secretsanta.josan.tech'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json({ limit: '200kb' }));
 
 app.get('/api/health', (_req, res) => {
