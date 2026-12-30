@@ -1,7 +1,7 @@
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
-const API_URL = import.meta.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.REACT_APP_API_URL || 'https://secretsantaapi.josan.tech';
 
 export async function api(path, method = 'GET', body) {
   const token = sessionStorage.getItem('token');
