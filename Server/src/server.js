@@ -1,34 +1,53 @@
+
+const mongoose = require('mongoose');
+
 const { loadConfig } = require('./config/env');
 const { connectDatabase } = require('./config/database');
 
-async function main() {
-  loadConfig();
-  const app = require('./app');
-  const { getTransporter } = require('./config/email');
-  const { whenIdle } = require('./services/emailService');
-  require('./models/Assignment');
+loadConfig();
 
-  await connectDatabase(process.env.MONGODB_URI).catch((err) => {
-    throw new Error(`MongoDB connection failed (${err.name})`);
-  });
-  await getTransporter().verify()
-    .then(() => console.log('SMTP connection OK'))
-    .catch((err) => console.warn(`SMTP not ready (${err.code || err.name}); games cannot start until it is`));
+const app = require('./app');
 
-  const port = Number(process.env.PORT) || 5000;
-  const server = app.listen(port, () => console.log(`Secret Santa API listening on port ${port}`));
+// Load models before initializing MongoDB indexes.
+require('./models/Assignment');
 
-  for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, () => {
-      server.close(async () => {
-        await whenIdle();
-        process.exit(0);
-      });
-    });
+let dbConnectionPromise = null;
+
+async function ensureDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!process.env.MONGODB_URI) {
+    throw new Error('MONGODB_URI is not configured');
+  }
+
+  if (!dbConnectionPromise) {
+    dbConnectionPromise = connectDatabase(process.env.MONGODB_URI);
+  }
+
+  try {
+    await dbConnectionPromise;
+  } finally {
+    dbConnectionPromise = null;
   }
 }
 
-main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
+// Vercel serverless function handler.
+module.exports = async (req, res) => {
+  try {
+    await ensureDatabase();
+
+    return app(req, res);
+  } catch (err) {
+    console.error('API initialization failed:', err);
+
+    return res.status(503).json({
+      success: false,
+      message: 'Service temporarily unavailable',
+      error: process.env.NODE_ENV === 'production'
+        ? undefined
+        : err.message
+    });
+  }
+};
